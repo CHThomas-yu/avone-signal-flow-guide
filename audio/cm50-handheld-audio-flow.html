@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>CM50 与手持麦共用：完整音频链路</title>
+  <style>
+    :root{
+      --bg:#07111f;--panel:#0d1b2e;--panel2:#12243b;--line:#29415d;
+      --text:#eef6ff;--muted:#9fb2c9;--cyan:#4dd7e8;--green:#50d890;
+      --amber:#ffbd59;--purple:#aa8cff;--red:#ff6b7a;--shadow:0 18px 46px #02081266;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(circle at 20% 0,#123052 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.65}
+    button,a{font:inherit} a{color:var(--cyan)}
+    .wrap{width:min(1180px,calc(100% - 32px));margin:auto}
+    header{padding:70px 0 38px}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #46708b;background:#10263b;padding:6px 12px;border-radius:999px;color:#bceefa;font-size:13px}
+    h1{font-size:clamp(34px,6vw,66px);line-height:1.06;margin:20px 0 16px;letter-spacing:-.04em}
+    .lead{max-width:850px;color:#c0d1e4;font-size:18px;margin:0}
+    .truth{margin-top:28px;border-left:4px solid var(--amber);background:#182235;padding:18px 22px;border-radius:0 14px 14px 0;box-shadow:var(--shadow)}
+    .truth strong{color:#ffe2a3}
+    .toolbar{position:sticky;top:0;z-index:20;background:#07111fe8;backdrop-filter:blur(14px);border-top:1px solid #1b3550;border-bottom:1px solid #1b3550}
+    .tabs{display:flex;gap:8px;overflow:auto;padding:12px 0;scrollbar-width:none}
+    .tab{white-space:nowrap;border:1px solid #36506c;background:#0d1b2e;color:#b9cae0;padding:9px 15px;border-radius:10px;cursor:pointer}
+    .tab.active{background:var(--cyan);border-color:var(--cyan);color:#04131d;font-weight:700}
+    main{padding:34px 0 76px}
+    .view{display:none}.view.active{display:block;animation:fade .25s ease}
+    @keyframes fade{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+    h2{font-size:clamp(25px,4vw,38px);margin:0 0 8px;letter-spacing:-.025em}
+    h3{font-size:19px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 24px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.span12{grid-column:span 12}.span7{grid-column:span 7}.span5{grid-column:span 5}.span6{grid-column:span 6}
+    .card{background:linear-gradient(145deg,#102138,#0b1829);border:1px solid #233c57;border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 0;color:#b5c8dc;font-size:13px}.dot{width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:6px}.near{background:var(--green)}.far{background:var(--cyan)}.ref{background:var(--purple)}.ctrl{background:var(--amber)}
+    .flow{display:flex;align-items:stretch;gap:8px;overflow:auto;padding:8px 2px 12px}.node{min-width:145px;max-width:190px;display:flex;flex-direction:column;justify-content:center;background:#102740;border:1px solid #31506e;border-radius:13px;padding:13px}.node b{font-size:14px}.node small{color:#99b0c8;line-height:1.35;margin-top:5px}.arrow{align-self:center;color:#6b88a7;font-weight:900;font-size:22px}.node.green{border-color:#318964;background:#102f2b}.node.cyan{border-color:#299aae;background:#0c2d38}.node.purple{border-color:#745ac0;background:#241c43}.node.amber{border-color:#ad7833;background:#352816}
+    .branch{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:stretch;margin-top:12px}.branch-source{display:flex;align-items:center;justify-content:center;text-align:center;background:#102740;border:1px solid #31506e;border-radius:14px;padding:16px;font-weight:700}.lanes{display:grid;gap:9px}.lane{display:grid;grid-template-columns:125px 1fr;gap:10px;align-items:center;border:1px solid #29415d;border-radius:12px;padding:10px;background:#0a1727}.lane-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.lane code{color:#d9e9fa;white-space:normal}
+    code{font-family:"Cascadia Code",Consolas,monospace;font-size:.94em}.why{margin-top:12px;color:#b8cbe0;border-top:1px dashed #34506a;padding-top:12px}.why strong{color:var(--amber)}
+    .matrix{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid #29415d;border-radius:13px}.matrix th,.matrix td{padding:11px 12px;border-bottom:1px solid #21384f;text-align:left}.matrix th{background:#152a43;color:#cfe4f7;font-size:13px}.matrix tr:last-child td{border-bottom:0}.yes{color:var(--green);font-weight:800}.no{color:#61748b}.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}.tag.green{background:#163f32;color:#8ff0b9}.tag.cyan{background:#123e49;color:#8ce9f3}.tag.purple{background:#302654;color:#c5b7ff}.tag.amber{background:#4a361d;color:#ffd58d}
+    .note{padding:14px 16px;border-radius:12px;background:#161f2e;border:1px solid #3e4b60;color:#c8d5e5}.note.warning{border-color:#8d6333;background:#2d2319}.note.error{border-color:#874652;background:#301c25}.note strong{color:#fff}
+    .steps{counter-reset:step;display:grid;gap:11px}.step{position:relative;padding:14px 14px 14px 52px;background:#0c1c2f;border:1px solid #28425d;border-radius:13px}.step:before{counter-increment:step;content:counter(step);position:absolute;left:14px;top:14px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--cyan);color:#05141e;font-weight:900}.step p{margin:4px 0 0;color:#aebfd2}
+    .quiz{display:grid;gap:10px}.quiz button{text-align:left;border:1px solid #34516d;background:#0d2035;color:#dbe9f7;padding:13px 15px;border-radius:12px;cursor:pointer}.quiz button:hover{border-color:var(--cyan)}.answer{display:none;margin-top:8px;color:#bcd0e4;padding:10px 12px;border-left:3px solid var(--green);background:#10251f}.answer.show{display:block}
+    footer{border-top:1px solid #1b3550;color:#879db5;padding:26px 0 46px;font-size:13px}
+    @media(max-width:800px){.span7,.span5,.span6{grid-column:span 12}.branch{grid-template-columns:1fr}.lane{grid-template-columns:1fr}header{padding-top:44px}.flow{scroll-snap-type:x mandatory}.node{scroll-snap-align:start}}
+    @media print{body{background:#fff;color:#111}.toolbar,.quiz{display:none}.view{display:block!important;break-before:page}.card{box-shadow:none;background:#fff;border-color:#bbb}.sub,.why,.node small{color:#444}.node,.lane,.branch-source{background:#fff;color:#111;border-color:#888}.truth{box-shadow:none}.wrap{width:95%}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <span class="eyebrow">Yealink AV ONE · AP08 · CM50 · Handheld Mic</span>
+    <h1>手持麦与 CM50 共用<br>完整音频链路</h1>
+    <p class="lead">不从“模块有什么功能”讲，而是直接追一段声音：老师拿起手持麦讲话以后，它从哪一个设备、哪一个端口进入，在哪里分成本地与远端两路；远端声音回来以后，又怎样一边播放、一边成为 AEC 的参考。</p>
+    <div class="truth"><strong>整页只抓住两个分叉点：</strong>手持麦进入 AP08 后，分成“本地扩声”和“发送远端”；远端声音进入 AP08 后，分成“全场播放”和“送给 AEC 做 Reference”。<code>Dante Output 9</code> 运送的是模拟手持麦原声；你当前梳理使用的 <code>Dante Output 16</code> 运送的才是远端参考声。</div>
+  </header>
+
+  <nav class="toolbar"><div class="wrap tabs" role="tablist">
+    <button class="tab active" data-view="overview">先看整条链路</button>
+    <button class="tab" data-view="dante">跟一遍 Dante 麦</button>
+    <button class="tab" data-view="analog">跟一遍模拟麦</button>
+    <button class="tab" data-view="return">跟一遍远端返回</button>
+    <button class="tab" data-view="priority">混音与优先级</button>
+    <button class="tab" data-view="check">自测与避坑</button>
+  </div></nav>
+
+  <main class="wrap">
+    <section id="overview" class="view active">
+      <h2>先把整套系统当成一次完整通话</h2>
+      <p class="sub">近端老师讲话，是“麦克风上行”；远端参会者讲话，是“会议声音下行”。这两条链路同时工作，并在 AEC Reference 处闭环。</p>
+      <div class="grid">
+        <article class="card span12">
+          <h3>老师讲话：从手持麦一直走到远端会议</h3>
+          <div class="flow"><div class="node green"><b>Shure 手持麦</b><small>Dante 麦或模拟麦</small></div><span class="arrow">→</span><div class="node"><b>AP08 对应输入</b><small>Input 4 / 9，或 Analog 1 / Input 3</small></div><span class="arrow">→</span><div class="node amber"><b>Auto Mixer · Mix Out 2</b><small>手持麦优先组</small></div><span class="arrow">→</span><div class="node"><b>AP08 Matrix</b><small>与 Mix Out 1 合入会议发送</small></div><span class="arrow">→</span><div class="node cyan"><b>AP08 YeaAudio 发送通道</b><small>具体编号按 YRD；送至 AVHub，再经 USB 给会议主机</small></div></div>
+          <p class="why"><strong>这条链路的目的：</strong>让远端听到老师。Dante 麦在 Shure 内先做 AEC；模拟麦则必须先绕到 AP08 Dante Input 3 做 AEC，然后才进入 Mix Out 2。</p>
+        </article>
+        <article class="card span12"><h3>同一支手持麦在本地怎么被听见</h3><div class="flow"><div class="node green"><b>Dante 麦：AP08 Input 9</b><small>模拟麦：Analog Input 1</small></div><span class="arrow">→</span><div class="node"><b>AP08 Matrix 的 Audience Channel</b><small>不经过 Input 1–8 的高延时 AEC 链</small></div><span class="arrow">→</span><div class="node cyan"><b>Audience 区对应 Dante Output</b><small>发送给听众区 CS10-D</small></div><span class="arrow">→</span><div class="node green"><b>听众区扬声器播放</b><small>讲台区不播放这支手持麦</small></div></div><p class="why"><strong>这条链路的目的：</strong>让现场听众听清老师，同时把延时和啸叫风险压低。它和“发送远端”不是同一个处理通道，只是使用同一份麦克风声音。</p></article>
+        <article class="card span12"><h3>远端参会者讲话：从会议主机回到本地，并闭合 AEC</h3><div class="flow"><div class="node cyan"><b>会议主机 USB 返回</b></div><span class="arrow">→</span><div class="node"><b>AVHub → YeaAudio</b><small>送入 AP08 返回通道</small></div><span class="arrow">→</span><div class="node"><b>AP08 YeaAudio Input 9</b><small>此处复制为两个用途</small></div><span class="arrow">→</span><div class="node green"><b>Stage + Audience 对应 Dante Outputs</b><small>本地全场播放</small></div><span class="arrow">＋</span><div class="node purple"><b>Dante Output 16</b><small>当前手持麦示例的 Reference Bus</small></div></div><p class="why"><strong>Output 16 后面接哪里：</strong>一份订阅到 <code>Shure Dante Input 2</code>，供 neXt2 内部 AEC 使用；同一份也被 AP08 <code>Dante Input 3</code> 的 AEC 选作 Reference，消除模拟麦拾到的远端扬声器声音。</p><div class="note warning"><strong>原文编号冲突要注意：</strong>手持麦配置章节把 Reference 写成 <code>Dante Output 16</code>；AV ONE 原理章节另举了 <code>Dante Output 15</code> 的例子。两者功能相同，都是把 <code>YeaAudio Input 9</code> 汇总成 Reference。你的实际项目到底是 15 还是 16，必须看 YRD Matrix 与 Dante Controller；本页后续沿用你当前链路里的 Output 16。</div></article>
+      </div>
+    </section>
+
+    <section id="dante" class="view">
+      <h2>Dante 手持麦：Shure neXt2</h2>
+      <p class="sub">现在只追一件事：老师对着 neXt2 手持麦讲话后，这一份声音怎样同时让本地听众和远端参会者听见。</p>
+      <div class="grid">
+        <article class="card span12">
+          <h3>从 Shure 拾音到 AP08：先在麦克风系统内部处理</h3>
+          <div class="flow"><div class="node green"><b>neXt2 手持发射器</b><small>拾取老师声音</small></div><span class="arrow">→</span><div class="node"><b>Shure neXt2 接收机 DSP</b><small>通道处理 + Automix + 内置 AEC</small></div><span class="arrow">→</span><div class="node amber"><b>Shure Dante Output 3</b><small>输出已混合的手持麦信号</small></div></div>
+          <p class="why"><strong>Shure 的 AEC 怎样知道要消除什么：</strong>AP08 把远端返回声从 <code>Dante Output 16</code> 送到 <code>Shure Dante Input 2</code>。Shure 用这份 Reference 识别“这是远端从现场音箱放出来的声音”，避免它再次从手持麦回传。</p>
+        </article>
+        <article class="card span12">
+          <h3>Shure Dante Output 3 被订阅两次，于是分成本地和远端</h3>
+          <div class="branch"><div class="branch-source">Shure 内部 Automix / AEC<br>→ Dante Output 3</div><div class="lanes">
+            <div class="lane"><span class="lane-label" style="color:var(--cyan)">发送远端</span><code>Dante Controller 订阅到 AP08 Dante Input 4 → AP08 Auto Mixer 的手持麦组 → Mix Out 2 → AP08 Matrix 会议发送交叉点 → AP08 YeaAudio 发送通道（编号按 YRD）→ AVHub → USB → 会议主机 → 远端</code></div>
+            <div class="lane"><span class="lane-label" style="color:var(--green)">本地扩声</span><code>Dante Controller 同时订阅到 AP08 Dante Input 9 → AP08 Matrix 的 Audience Channel 交叉点 → Audience 区对应 Dante Output → 听众区 CS10-D 扬声器</code></div>
+          </div></div>
+          <p class="why"><strong>为什么必须分两次订阅：</strong><code>Input 4</code> 属于 AP08 的会议处理输入，便于独立控制远端电平并进入 Mix Out 2；<code>Input 9</code> 不走 Input 1–8 的 AEC/AI 长链，更适合低延迟扩声。两路源头相同，但目的、处理和增益都不同。</p>
+        </article>
+        <article class="card span6"><h3>Input 4 为什么又说“可以不要”</h3><p>因为 neXt2 已用 <code>AP08 Output 16 → Shure Input 2</code> 在 Shure 内完成 AEC。若项目不需要把远端发送与本地扩声拆成两个独立输入，也可以只让 <code>Shure Output 3 → AP08 Input 9</code>，再在 AP08 Matrix 内分别送 Mix Out/会议发送与 Audience Channel。</p><div class="note warning"><strong>推荐配置仍保留 Input 4：</strong>链路更直观，远端发送增益与本地扩声增益可以独立调，现场排错也更容易。</div></article>
+        <article class="card span6"><h3>本地最终从哪些扬声器播放</h3><table class="matrix"><tr><th>进入 AP08 的声音</th><th>Stage / 讲台区</th><th>Audience / 听众区</th></tr><tr><td>Dante Input 9 的手持麦</td><td class="no">不建立交叉点</td><td class="yes">建立交叉点</td></tr><tr><td>YeaAudio Input 9 的远端返回</td><td class="yes">建立交叉点</td><td class="yes">建立交叉点</td></tr><tr><td>CM50 Input 1/2</td><td class="no">不做本地扩声</td><td class="no">不做本地扩声</td></tr></table><p class="why"><strong>原因：</strong>老师自己的手持麦不回放到老师附近，只送听众区，可降低啸叫并减少带延时的自声干扰；远端声音则必须让讲台和听众区都能听见。</p></article>
+      </div>
+    </section>
+
+    <section id="analog" class="view">
+      <h2>模拟手持麦：Shure SLXD-24D</h2>
+      <p class="sub">现在追 SLXD 的模拟输出。它进入 AP08 Analog Input 1 后也分成两路，但发送远端的那一路必须先借 Dante Output 9 绕到 Input 3 做 AEC。</p>
+      <div class="grid">
+        <article class="card span12"><h3>SLXD 进入 AP08 后的完整分叉</h3><div class="flow"><div class="node green"><b>SLXD-24D 模拟输出</b></div><span class="arrow">→</span><div class="node"><b>AP08 Analog Input 1</b><small>模拟前级增益 + A/D 转换</small></div><span class="arrow">→</span><div class="node amber"><b>在 AP08 Matrix 复制两份</b><small>一份本地，一份远端</small></div></div>
+        <div class="branch"><div class="branch-source">Analog Input 1<br>同一份麦克风声音</div><div class="lanes"><div class="lane"><span class="lane-label" style="color:var(--cyan)">远端支路</span><code>Output 9 → Input 3 → AP08 AEC（Reference = Output 16）→ Mix Out 2 → 会议发送</code></div><div class="lane"><span class="lane-label" style="color:var(--green)">本地支路</span><code>AP08 Matrix 的 Audience Channel 交叉点 → Audience 区对应 Dante Output → 听众区 CS10-D</code></div></div></div>
+        <p class="why"><strong>把远端支路完整展开：</strong><code>Analog Input 1 → AP08 Matrix → Dante Output 9 → Dante Controller 回订阅到 AP08 Dante Input 3 → Input 3 的 AEC/AI 通道处理 → Auto Mixer 手持麦组 → Mix Out 2 → AP08 Matrix 会议发送交叉点 → AP08 YeaAudio 发送通道（编号按 YRD）→ AVHub → USB → 会议主机 → 远端</code>。</p></article>
+        <article class="card span6"><h3>为什么 Analog Input 1 不能直接送远端</h3><p>Analog Input 1 是低延迟输入，适合直接做本地扩声，但它没有 Dante Input 1–8 那套 AEC 处理。若直接上行，远端声音从现场扬声器播放后被 SLXD 再拾取，就会原样回到远端。</p><table class="matrix"><tr><th>Input 3 的 AEC 所需信号</th><th>实际来源</th></tr><tr><td>要保留的老师声音</td><td>Analog 1 → Output 9 → Input 3</td></tr><tr><td>要识别并消除的远端声</td><td>远端返回 → Output 16 → AEC Reference</td></tr></table></article>
+        <article class="card span6"><h3>增益调节的连锁影响</h3><p><span class="tag amber">Analog Preamplifier Gain</span> 会同时改变本地扩声和远端发送电平。</p><p><span class="tag green">Matrix Crosspoint Gain</span> 可以只增加本地扩声音量，不影响远端。</p><div class="note warning"><strong>现场调试：</strong>扩声增益必须逐步增加，避免一次加得过多产生啸叫。</div></article>
+      </div>
+    </section>
+
+    <section id="return" class="view">
+      <h2>远端讲话后，声音怎么播放，又怎么成为 Reference</h2>
+      <p class="sub">这一段是整套系统的闭环：同一份远端返回声，一份真实送到现场扬声器，另一份不播放，而是告诉 AEC“稍后麦克风里出现这段声音时，请把它消掉”。</p>
+      <div class="grid">
+        <article class="card span12"><h3>先从远端走到 AP08 的真实入口</h3><div class="flow"><div class="node cyan"><b>远端参会者讲话</b></div><span class="arrow">→</span><div class="node"><b>会议平台接收</b><small>运行在会议主机</small></div><span class="arrow">→</span><div class="node"><b>会议主机 USB Playback</b></div><span class="arrow">→</span><div class="node"><b>AVHub USB 端口</b></div><span class="arrow">→</span><div class="node amber"><b>AVHub YeaAudio → AP08 YeaAudio Input 9</b></div></div><p class="why">因此，在 AV ONE 项目里不要把 AP08 写成“直接接会议主机 USB”。文档里的 USB Input 1/2 是通用配置示意；本项目的实际设备边界是 <code>主机 USB → AVHub → YeaAudio → AP08</code>。</p></article>
+        <article class="card span12"><h3>AP08 YeaAudio Input 9 到达后，在 Matrix 里复制为两个用途</h3><div class="branch"><div class="branch-source">AP08<br>YeaAudio Input 9<br>远端返回声</div><div class="lanes"><div class="lane"><span class="lane-label" style="color:var(--green)">真正播放</span><code>→ Stage Channel 交叉点 + Audience Channel 交叉点 → 两个区域各自对应的 AP08 Dante Output → Stage 与 Audience 的 CS10-D 扬声器 → 全场听见远端</code></div><div class="lane"><span class="lane-label" style="color:var(--purple)">建立参考</span><code>→ AP08 Matrix 的 Reference 汇总交叉点 → Dante Output 16 → Shure Dante Input 2，同时被 AP08 Dante Input 3 的 AEC 选作 Reference</code></div></div></div></article>
+        <article class="card span12"><h3>AEC 闭环真正发生在哪里</h3><div class="flow"><div class="node cyan"><b>远端声从 CS10-D 播放</b></div><span class="arrow">→</span><div class="node"><b>被 Shure / SLXD 再次拾取</b></div><span class="arrow">→</span><div class="node purple"><b>AEC 与 Output 16 Reference 对比</b></div><span class="arrow">→</span><div class="node green"><b>删掉匹配的远端声</b><small>保留老师当前讲话</small></div><span class="arrow">→</span><div class="node"><b>Mix Out 2 送远端</b></div></div><p class="why">neXt2 的比较在 Shure 内部完成；SLXD 的比较在 AP08 Dante Input 3 的 AEC 内完成。<code>Output 16</code> 本身不“消除回声”，它只是给两套 AEC 提供同一份远端参考。</p></article>
+        <article class="card span6"><div class="note"><strong>AEC 能解决：</strong>远端声音经本地音箱播放后，又被手持麦拾取并传回远端。</div></article>
+        <article class="card span6"><div class="note warning"><strong>AEC 不能替代：</strong>手持麦本地扩声造成的啸叫控制。啸叫仍依靠扬声器分区、距离、扩声增益和反馈抑制处理。</div></article>
+      </div>
+    </section>
+
+    <section id="priority" class="view">
+      <h2>Auto Mixer、Mix Out 与 Priority</h2>
+      <p class="sub">这里回答你口述中“Mix Out 1、Mix Out 2 到底是什么”的问题：它们不是两条不同会议线路，而是 AP08 内两组麦克风混音结果。</p>
+      <div class="grid">
+        <article class="card span12"><div class="branch"><div class="branch-source">AP08 Auto Mixer<br>远端发送总混音</div><div class="lanes"><div class="lane"><span class="lane-label" style="color:var(--cyan)">普通组</span><code>CM50 对应的 AP08 Dante Input 1 + Input 2 → Auto Mixer Mix Out 1</code></div><div class="lane"><span class="lane-label" style="color:var(--amber)">优先组</span><code>模拟手持麦经 AEC 后的 Dante Input 3 + neXt2 远端支路 Dante Input 4 → Auto Mixer Mix Out 2</code></div><div class="lane"><span class="lane-label" style="color:var(--green)">同一远端</span><code>Mix Out 1 + Mix Out 2 → AP08 Matrix 会议发送交叉点 → AP08 YeaAudio 发送通道（编号按 YRD）→ AVHub → USB → 会议主机</code></div></div></div></article>
+        <article class="card span6"><h3>手持麦讲话时</h3><div class="flow"><div class="node amber"><b>Mix Out 2 超过阈值</b></div><span class="arrow">→</span><div class="node"><b>压低 Mix Out 1</b></div><span class="arrow">→</span><div class="node green"><b>远端主要听手持麦</b></div></div><p class="why">避免老师同时被手持麦和 CM50 拾取，产生时间差、叠音和梳状滤波。</p></article>
+        <article class="card span6"><h3>文档推荐起点</h3><table class="matrix"><tr><th>参数</th><th>示例/建议</th></tr><tr><td>Priority Bypass</td><td>关闭</td></tr><tr><td>Threshold</td><td>-30 至 -45 dB，按灵敏度调试</td></tr><tr><td>Depth</td><td>通常最大值</td></tr><tr><td>Hold Time</td><td>建议 200–2000 ms</td></tr></table></article>
+      </div>
+    </section>
+
+    <section id="check" class="view">
+      <h2>沿着端口反查，而不是背模块名字</h2><p class="sub">点击问题展开答案。每个答案都落到具体端口，方便你一边看本页、一边在 AP08、YRD 和 Dante Controller 中核对。</p>
+      <div class="grid"><article class="card span7"><div class="quiz">
+        <div><button>1. Dante Output 9 是 AEC Reference 吗？</button><div class="answer">不是。它承载模拟手持麦信号，用来把 Analog Input 1 转送到带 AEC 的 Dante Input 3。</div></div>
+        <div><button>2. 当前配置里的 Dante Output 16 应该装什么？</button><div class="answer">它只应包含所有可能从本地扬声器播放的远端返回声音，不应混入本地手持麦。注意原文 AV ONE 原理章节另用 Output 15 举例，所以要以项目 YRD 和 Dante Controller 为准。</div></div>
+        <div><button>3. Mix Out 1 和 Mix Out 2 是不同远端吗？</button><div class="answer">不是。Mix Out 1 是 CM50 普通组，Mix Out 2 是手持麦优先组，两组最终都进入会议发送。</div></div>
+        <div><button>4. 手持麦本地扩声要送讲台区吗？</button><div class="answer">本方案不送。手持麦只送听众区；远端返回声音才送讲台区和听众区全场。</div></div>
+        <div><button>5. AV ONE 中远端声音怎样进入 AP08？</button><div class="answer">会议主机 USB Playback → AVHub USB → AVHub YeaAudio → AP08 YeaAudio Input 9。AP08 不直接接主机 USB。</div></div>
+      </div></article>
+      <aside class="card span5"><h3>对照文档时的阅读顺序</h3><div class="steps"><div class="step"><b>先看链路选择</b><p>1–8 为会议/AEC路径；9–16 和 Analog 为低延迟路径。</p></div><div class="step"><b>再看 Matrix 四类交叉点</b><p>远端发送、本地扩声、远端播放、AEC Reference。</p></div><div class="step"><b>最后看 Priority</b><p>确认 Mix Out 2 为手持麦优先组，Mix Out 1 为 CM50 普通组。</p></div></div></aside>
+      <article class="card span12"><h3>文档中两个需要按项目配置核对的地方</h3><div class="grid"><div class="span6 note warning"><strong>USB Input 与 YeaAudio Input：</strong>通用矩阵截图使用 USB Input 1/2；AV ONE 原理部分使用 AVHub → YeaAudio Input 9。实际项目应按 YRD 拓扑判断。</div><div class="span6 note warning"><strong>Output 1/2 数字与区域别名：</strong>正文个别描述与截图存在数字表达差异。调试时以 Stage Channel / Audience Channel 的 Alias 和矩阵交叉点为准。</div></div></article>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">依据《手持麦与 CM50 共用推荐配置方法》整理。页面以 AV ONE 项目链路为主；通用 USB Input 1/2 截图仅用于理解矩阵逻辑。现场必须以 YRD、Dante Controller 订阅和 AP08 Matrix Alias 为最终依据。</div></footer>
+  <script>
+    const tabs=[...document.querySelectorAll('.tab')];
+    const views=[...document.querySelectorAll('.view')];
+    tabs.forEach(t=>t.addEventListener('click',()=>{
+      tabs.forEach(x=>x.classList.toggle('active',x===t));
+      views.forEach(v=>v.classList.toggle('active',v.id===t.dataset.view));
+      history.replaceState(null,'','#'+t.dataset.view);
+      window.scrollTo({top:document.querySelector('.toolbar').offsetTop,behavior:'smooth'});
+    }));
+    document.querySelectorAll('.quiz button').forEach(b=>b.addEventListener('click',()=>b.nextElementSibling.classList.toggle('show')));
+    const initial=location.hash.slice(1); if(initial&&document.getElementById(initial)){document.querySelector(`[data-view="${initial}"]`)?.click();}
+  </script>
+</body>
+</html>
